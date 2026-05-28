@@ -1,0 +1,59 @@
+Показать все товары
+SELECT * FROM produktsiya;
+
+Показать дорогие товары
+SELECT *
+FROM produktsiya
+WHERE tsena > 30;
+
+Показать поставщиков
+SELECT *
+FROM zakazchiki
+WHERE yavl_postavshch = 1;
+
+Показать покупателей
+SELECT *
+FROM zakazchiki
+WHERE yavl_pokupatelem = 1;
+
+
+
+
+
+SELECT 
+    z.nomer AS 'Номер заказа',
+    z.data_zakaza AS 'Дата заказа',
+    zk.naimenovanie AS 'Заказчик',
+
+    ROUND(
+        SUM(
+            sz.kolichestvo *
+            (ss.norma_rashoda * m.tsena)
+        ),
+    2) AS 'Стоимость материалов'
+
+FROM zakazy z
+
+JOIN zakazchiki zk
+    ON z.zakazchik_id = zk.id
+
+JOIN sostav_zakaza sz
+    ON z.id = sz.zakaz_id
+
+JOIN produktsiya p
+    ON sz.produktsiya_id = p.id
+
+JOIN spetsifikatsii s
+    ON p.id = s.produktsiya_id
+
+JOIN sostav_spetsifikatsii ss
+    ON s.id = ss.spetsifikatsiya_id
+
+JOIN materialy m
+    ON ss.material_id = m.id
+
+GROUP BY
+    z.id,
+    z.nomer,
+    z.data_zakaza,
+    zk.naimenovanie;
